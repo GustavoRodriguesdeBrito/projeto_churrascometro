@@ -1,0 +1,94 @@
+<div class="container p-4 max-w-fit mx-auto">
+  <mat-stepper orientation="vertical" linear="true" #stepper>
+    <mat-step [stepControl]="formPessoas">
+      <!--form pessoas-->
+      <form [formGroup]="formPessoas" class="flex flex-col my-2">
+        <ng-template matStepLabel>
+          Defina o número de participantes
+        </ng-template>
+        <mat-form-field class="w-max mb-7">
+          <mat-label> Adultos </mat-label>
+          <input matInput type="number" formControlName="adultos" />
+          @if (formPessoas.get('adultos')?.hasError('required')) {
+          <mat-error> Campo 'Adultos' é obrigatório </mat-error>
+          } @if (formPessoas.get('adultos')?.hasError('min')) {
+          <mat-error> É necessário ter no mínimo um adulto </mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field class="w-max mb-7">
+          <mat-label> Crianças </mat-label>
+          <input matInput type="number" formControlName="criancas" />
+
+          @if (formPessoas.get('criancas')?.hasError('required')) {
+          <mat-error> Campo 'Crianças' é obrigatório </mat-error>
+          } @if (formPessoas.get('criancas')?.hasError('min')) {
+          <mat-error> Número não pode ser menor que zero </mat-error>
+          }
+        </mat-form-field>
+        <button
+          mat-stroked-button
+          matStepperNext
+          type="submit"
+          [disabled]="formPessoas.invalid"
+          class="flex w-fit"
+        >
+          Avançar
+        </button>
+      </form>
+    </mat-step>
+    <!--form proteínas-->
+    <mat-step [stepControl]="formProteinas">
+      <form [formGroup]="formProteinas" class="flex flex-col my-2">
+        <ng-template matStepLabel> Escolha suas proteínas </ng-template>
+        @for (item of listaProteinas; track item) {
+        <mat-checkbox [value]="item.value" [formControlName]="item.value"
+          >{{ item.label }} ({{ proteinas[item.value]?.preco | currency }})
+        </mat-checkbox>
+        } @if (formProteinas.hasError('required') && formProteinas.dirty) {
+        <mat-error>Selecione ao menos uma opção</mat-error>
+        }
+        <button
+          mat-stroked-button
+          matStepperNext
+          type="submit"
+          [disabled]="formProteinas.invalid"
+          class="flex w-fit"
+        >
+          Avançar
+        </button>
+      </form>
+    </mat-step>
+    <!--form bebidas-->
+    <mat-step [stepControl]="formBebidas">
+      <form class="flex flex-col my-2" [formGroup]="formBebidas">
+        <ng-template matStepLabel> Escolha suas bebidas </ng-template>
+
+        @for (item of listaBebidas; track item) {
+        <mat-checkbox [value]="item.value" [formControlName]="item.value"
+          >{{ item.label }} ({{
+            bebidas[item.value]?.preco | currency
+          }})</mat-checkbox
+        >
+        } @if (formBebidas.hasError('required') && formBebidas.dirty) {
+        <mat-error>Selecione ao menos uma opção</mat-error>
+        }
+        <button
+          mat-stroked-button
+          type="submit"
+          [disabled]="formBebidas.invalid"
+          class="flex w-fit"
+          (click)="calcular(); stepper.reset()"
+        >
+          Calcular
+        </button>
+      </form>
+    </mat-step>
+  </mat-stepper>
+  @if (valor_total_churrasco > 0 && formPessoas.pristine) {
+  <div class="container mx-auto mt-4">
+    O valor total do churrasco é {{ valor_total_churrasco | currency }}
+    <br />
+    Churrasco calculado em: {{ dataAtual | date : "short" }}
+  </div>
+  }
+</div>
